@@ -64,3 +64,6 @@ Author: Zane
 
 ## v4.0
 - App rewritten as a native Android UI (no WebView). Root work stays in the helper module.
+
+## v4.1
+- ptctl runs one at a time (lock) so config migration and writes cannot interleave; no blocking sleep in touch write; mode tap re-syncs from the module; Diagnostics sheet.

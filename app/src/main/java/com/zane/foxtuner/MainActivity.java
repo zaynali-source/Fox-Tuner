@@ -379,7 +379,7 @@ public class MainActivity extends Activity {
             Ui.tap(v);
             c.flush();
             c.S.put("active", id);
-            c.ctl(null, "mode", id);
+            c.ctl(new Ctl.Done() { public void run(String o) { c.load(new Ctl.Done() { public void run(String o2) { render(); } }); } }, "mode", id);
             render();
         } });
         return t;
@@ -734,6 +734,10 @@ public class MainActivity extends Activity {
         tl.body.addView(Ui.note(this, "One tile, tap to cycle through the selected modes. Add “Fox Tuner” from the Quick Settings edit (pencil) menu.", Ui.MUTED));
         content.addView(tl, Ui.lpm(-1, -2, 0, 0, 0, 12));
 
+        Ui.Card dg = new Ui.Card(this, "Diagnostics");
+        dg.body.addView(Ui.row(this, "Show module status", "Active mode, governors, caps and the last apply log", Ui.text(this, "›", 22, Ui.MUTED, false), new View.OnClickListener() { public void onClick(View v) { diagSheet(); } }));
+        content.addView(dg, Ui.lpm(-1, -2, 0, 0, 0, 12));
+
         Ui.Card rs = new Ui.Card(this, "Reset");
         rs.body.addView(Ui.row(this, "Reset this mode", null, null, new View.OnClickListener() { public void onClick(View v) {
             final String m = active();
@@ -750,6 +754,26 @@ public class MainActivity extends Activity {
         } }));
         content.addView(rs, Ui.lpm(-1, -2, 0, 0, 0, 12));
         content.addView(statusCard(), Ui.lpm(-1, -2, 0, 0, 0, 12));
+    }
+
+    private void diagSheet() {
+        c.flush();
+        c.ctl(new Ctl.Done() { public void run(final String o) {
+            LinearLayout col = sheetCol("Module status", null);
+            TextView t = Ui.text(MainActivity.this, o == null || o.trim().isEmpty() ? "No answer from the helper module." : o.trim(), 11.5f, Ui.TXT, false);
+            t.setTypeface(Typeface.MONOSPACE);
+            t.setTextIsSelectable(true);
+            col.addView(t);
+            final Dialog[] dl = new Dialog[1];
+            TextView cp = Ui.button(MainActivity.this, "Copy", true);
+            cp.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Fox Tuner", o));
+                toast("Copied");
+            } });
+            col.addView(cp, Ui.lpm(-1, -2, 0, 14, 0, 0));
+            dl[0] = Ui.sheet(MainActivity.this, col);
+        } }, "diag");
     }
 
     // ---------- touch test ----------

@@ -3,6 +3,15 @@
 #   ptctl.sh get | mode <m> | set <key> <val> | opt <key> <val> | apply
 #            reset <m> | resetall | tmap <name> <idx> | game-remove <pkg> | touch game|super 0|1
 DIR=${0%/*}
+# one ptctl at a time: config migration / writes from the app, tile and boot must never interleave
+_LK=${PT_DATA:-/data/adb/profiles_tuner}/.lock; mkdir -p "${_LK%/*}" 2>/dev/null
+_n=0
+[ -n "$PT_NOLOCK" ] || until mkdir "$_LK" 2>/dev/null; do
+  _n=$((_n+1))
+  if [ "$_n" -gt 100 ]; then rm -rf "$_LK"; mkdir "$_LK" 2>/dev/null; break; fi   # stale lock after ~10 s
+  sleep 0.1
+done
+[ -n "$PT_NOLOCK" ] || trap 'rmdir "$_LK" 2>/dev/null' EXIT
 . "$DIR/ptlib.sh"
 
 ok_key() { echo "$1" | grep -Eq '^[A-Za-z0-9._-]+$'; }
@@ -74,7 +83,7 @@ boot)
   [ "$(opt enabled 1)" = 0 ] && { : > "$DATA/disabled"; exit 0; }
   # Game Space is retired: switch it off and undo anything it left behind
   cset game.master 0; touch_commit 0 >/dev/null 2>&1; thp_set madvise
-  sh "$0" game-a11y 0 >/dev/null 2>&1
+  PT_NOLOCK=1 sh "$0" game-a11y 0 >/dev/null 2>&1
   rm -f "$DATA/game_prev" "$DATA/game_active" "$DATA/game_evt" "$DATA/thp_off"
   takeover; apply_mode "$(active_mode)" >/dev/null
   daemon_sync
@@ -88,6 +97,12 @@ backup-info)
   if [ -s "$BK" ]; then echo "path=$BK"; echo "size=$(wc -c < "$BK")"; echo "time=$(date -r "$BK" '+%d %b %Y, %H:%M' 2>/dev/null)"; else echo "none"; fi ;;
 mode)
   rm -f "$DATA/game_prev"; m=$1; apply_mode "$m" && echo ok ;;
+diag)
+  echo "version=$(grep -m1 '^version=' "$DIR/../module.prop" | cut -d= -f2) active=$(active_mode) enabled=$(opt enabled 1) takeover=$(opt takeover 1) watch=$(opt watch 0)"
+  echo "ulquiorrad=$(getprop init.svc.vendor.ulquiorrad) uptime=$(cut -d' ' -f1 /proc/uptime)"
+  for p in "$CPUFREQ"/policy*; do echo "$(basename "$p") gov=$(rd "$p/scaling_governor") min=$(rd "$p/scaling_min_freq") max=$(rd "$p/scaling_max_freq") cur=$(rd "$p/scaling_cur_freq")"; done
+  echo "thp=$(cat "$THP" 2>/dev/null)"
+  echo "--- log (last 40)"; tail -n 40 "$LOG" 2>/dev/null ;;
 cycle)
   # one call for the QS tile: next enabled mode after the active one
   cur=$(active_mode); first=""; nx=""; found=0
