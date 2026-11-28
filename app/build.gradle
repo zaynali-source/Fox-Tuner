@@ -10,12 +10,12 @@ android {
         applicationId 'com.zane.foxtuner'
         minSdk 26
         targetSdk 34
-        versionCode 34
-        versionName '4.1'
+        versionCode 35
+        versionName '4.2'
     }
 
     signingConfigs {
-        fixed {   // same key on every build so updates install over the old app
+        fixed {
             storeFile file('foxtuner.jks')
             storePassword 'foxtuner'
             keyAlias 'foxtuner'
