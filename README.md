@@ -20,3 +20,6 @@ Author: Zane
 
 ## v4.3
 - New Scheduler tab (v2.0 engine): WALT up/down migrate (Auto keeps the ROM value, shows current values), input boost, and Cpuset moved here from the profile page.
+
+## v4.4
+- Input boost removed from the Scheduler tab (not added for now).

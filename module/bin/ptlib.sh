@@ -35,7 +35,6 @@ sched.up1=
 sched.up2=
 sched.dn1=
 sched.dn2=
-sched.ib=auto
 thermal.normal=0
 thermal.highfps=6
 thermal.nolimits=10
@@ -205,7 +204,7 @@ gpu_dev() {
 
 # ---- scheduler (global): WALT task migration + input boost ----------------
 apply_sched() {
-  P=$SR/proc/sys/walt; f=
+  P=$SR/proc/sys/walt
   # only the values you set are written; Auto keeps what the ROM has
   u1=$(cget sched.up1); u2=$(cget sched.up2); d1=$(cget sched.dn1); d2=$(cget sched.dn2)
   if [ -n "$u1$u2" ] && [ -w "$P/sched_upmigrate" ]; then
@@ -214,10 +213,6 @@ apply_sched() {
   if [ -n "$d1$d2" ] && [ -w "$P/sched_downmigrate" ]; then
     set -- $(rd "$P/sched_downmigrate"); wr "$P/sched_downmigrate" "${d1:-$1} ${d2:-$2}"
   fi
-  case "$(cget sched.ib)" in
-    off) f=0; ms=0 ;; light) f=787200; ms=40 ;; medium) f=1113600; ms=80 ;; strong) f=1478400; ms=120 ;;
-  esac
-  [ -n "$f" ] && [ -w "$P/input_boost/input_boost_freq" ] && { wr "$P/input_boost/input_boost_freq" "$f 0 0 0 0 0 0 0"; wr "$P/input_boost/input_boost_ms" "$ms"; }
 }
 
 # ---- cpuset ---------------------------------------------------------------
