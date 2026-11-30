@@ -46,6 +46,8 @@ get)
   echo "hw.roles=$(echo "$CL" | cut -d' ' -f1 | tr '\n' ' ')"
   echo "hw.present=$(rd "$SR/sys/devices/system/cpu/present")"
   cr=$CSROOT
+  echo "hw.sched=$([ -e "$SR/proc/sys/walt/sched_upmigrate" ] && echo 1 || echo 0)"
+  echo "hw.upmig=$(rd "$SR/proc/sys/walt/sched_upmigrate" | tr -s " \t" "  ")"; echo "hw.dnmig=$(rd "$SR/proc/sys/walt/sched_downmigrate" | tr -s " \t" "  ")"
   echo "hw.cs=$([ -n "$cr" ] && echo 1 || echo 0)"
   if [ -n "$cr" ]; then
     gl=""

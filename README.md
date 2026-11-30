@@ -17,3 +17,6 @@ Author: Zane
 
 ## v4.2
 - Full source reverted to the v2.0 code (engine and UI). Only the version number and the fixed signing key are new.
+
+## v4.3
+- New Scheduler tab (v2.0 engine): WALT up/down migrate (Auto keeps the ROM value, shows current values), input boost, and Cpuset moved here from the profile page.
