@@ -189,6 +189,32 @@ summary{font:600 11px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;lett
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* ---------- layout redesign v2: monochrome dashboard + readable controls ---------- */
+:root{--bg:#050505;--s:#111214;--s2:#202226;--line:rgba(255,255,255,.10);--t:#f7f7f7;--m:#85878d;--a:#f4f4f4;--at:#080808;--r:#f4f4f4;--w:#d0d0d0}
+body{max-width:620px;padding-left:16px;padding-right:16px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.top{padding:calc(18px + env(safe-area-inset-top)) 2px 18px;gap:12px}.top h1{font-size:30px;font-weight:680;letter-spacing:-.055em}
+.dashboard{position:relative;overflow:hidden;margin:4px 0 22px;padding:21px 20px 17px;border-radius:25px;background:linear-gradient(145deg,#1b1c1f 0%,#101113 72%);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 38px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)}
+.dashboard:after{content:"";position:absolute;width:190px;height:190px;right:-86px;top:-94px;border-radius:50%;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 18px rgba(255,255,255,.018),0 0 0 38px rgba(255,255,255,.012);pointer-events:none}
+.dash-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.eyebrow,.dash-metric>span,.dash-frequency>span{color:#92949a;font:600 9px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.14em}
+.live-pill{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:6px 9px;color:#c9cacf;font-size:9px;font-weight:650;letter-spacing:.08em}.live-dot{width:6px;height:6px;border-radius:50%;background:#777;display:inline-block}
+.dash-title{font-size:25px;line-height:1.08;letter-spacing:-.055em;font-weight:350;margin:20px 0 18px;color:#eee}.dash-title strong{font-weight:720;color:#fff}
+.dash-main{display:grid;grid-template-columns:1.2fr .8fr;gap:10px}.dash-metric,.dash-frequency{min-width:0;min-height:105px;padding:14px;border-radius:17px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;justify-content:space-between}
+.dash-metric b{font-size:24px;line-height:1.05;letter-spacing:-.04em;font-weight:650}.dash-metric small,.dash-frequency small{color:#85878d;font-size:10px}.dash-frequency b{font:650 28px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:-.07em}
+.dash-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;color:#92949a;font-size:10px}.dash-foot span{display:flex;align-items:center;gap:5px}.dash-foot b{color:#e7e7e8;font-weight:650}.dash-foot i{width:5px;height:5px;background:#f4f4f4;border-radius:50%;display:inline-block}
+.section-kicker{font:650 10px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.14em;color:#85878d;margin:0 3px 9px}
+#app>.seg{padding:4px;background:#111214;border:1px solid rgba(255,255,255,.09);border-radius:18px;gap:4px}#app>.seg button{height:45px;border-radius:14px;background:transparent;color:#a4a5aa;font-size:12px;font-weight:600}#app>.seg button.on{background:#f3f3f3;color:#080808;box-shadow:0 2px 8px rgba(255,255,255,.1)}
+.tabs{margin-top:14px}.sec{background:#111214;border:1px solid rgba(255,255,255,.085);border-radius:21px;padding:16px 15px 17px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.hd>span,.ft>span{color:#b5b6ba;font-size:10px;letter-spacing:.12em}.sub{margin:16px 0 8px;color:#96989e;font-size:9px;letter-spacing:.12em}
+.chip,.cpu{background:#24262a;color:#e8e8e9}.chip.on,.cpu.on{background:#f3f3f3;color:#080808;box-shadow:none}.sw.on{background:#f3f3f3;box-shadow:none}.sw.on:after{background:#080808}
+.row{background-image:linear-gradient(to right,rgba(255,255,255,.12) 40%,transparent 0%);padding:13px 0}.row b{font-size:13px}
+.sched-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.sched-value{height:43px;min-width:0;border-radius:13px;background:#222428;color:#e9e9ea;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;border:1px solid rgba(255,255,255,.045);transition:background .15s,color .15s,transform .15s}.sched-value.on{background:#f3f3f3;color:#080808;border-color:#f3f3f3}.sched-value:active{transform:scale(.96)}
+#nav{background:rgba(24,24,26,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 32px rgba(0,0,0,.55);border-radius:21px}#nav button{height:45px;font-size:11px}#nav button.on{background:#f1f1f1;color:#080808;box-shadow:none}
+.scrim{background:rgba(0,0,0,.72)}.sheet{background:#141517;border:1px solid rgba(255,255,255,.12)}.btn.p{background:#f2f2f2;color:#090909;box-shadow:none}
+.chip:active,.seg button:active,.cpu:active,.btn:active,.tabs button:active,#nav button:active{transform:scale(.97)}
+@media(max-width:380px){.dashboard{padding:18px 15px 15px}.dash-title{font-size:22px}.dash-metric,.dash-frequency{padding:12px;min-height:96px}.dash-metric b{font-size:21px}.dash-frequency b{font-size:24px}.sched-values{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sched-value{height:40px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.dashboard *{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -345,7 +371,20 @@ function render(){
   const opt = (key,def) => (S[`opt.${key}`]??def)==='1';
   const tag = (ok,t) => `<span class="tag ${ok?'ok':'bad'}">${ok?'✓':'✕'} ${t}</span>`;
 
+  const activeLabel = MODES.find(x=>x[0]===m)[1];
+  const dashFreq = ghz(S[`${m}.${cluster}.max`] || winCpu(cluster,m)[0]);
+  const dashThreshold = S[`${m}.threshold`] ?? '—';
   const body = `
+    <section class="dashboard">
+      <div class="dash-top"><span class="eyebrow">FOX TUNER · CONTROL CENTER</span><span class="live-pill"><i class="live-dot"></i>${S.svc==='1'?'HELPER ACTIVE':'STANDBY'}</span></div>
+      <div class="dash-title">Your device,<br><strong>your control.</strong></div>
+      <div class="dash-main">
+        <div class="dash-metric"><span>ACTIVE PROFILE</span><b>${activeLabel}</b><small>Tap a profile below to switch</small></div>
+        <div class="dash-frequency"><span>${CL.find(c=>c[0]===cluster)[1]} MAX</span><b>${dashFreq}</b><small>GHz</small></div>
+      </div>
+      <div class="dash-foot"><span><i></i> Frequency threshold <b>${dashThreshold}</b></span><span>Cluster <b>${CL.find(c=>c[0]===cluster)[1]}</b></span></div>
+    </section>
+    <div class="section-kicker">PERFORMANCE PROFILE</div>
     <div class="seg" id="modes">${MODES.map(([id,l]) => `<button class="${id===m?'on':''}" data-mode="${id}">${l}</button>`).join('')}</div>
     ${section('threshold','Frequency threshold',chipsAll(THR[m].map(v=>[v,v]),`${m}.threshold`,'thr'))}
     <div class="tabs" id="cl">${R.map(r => `<button class="${r===cluster?'on':''}" data-cluster="${r}">${CL.find(c=>c[0]===r)[1]}</button>`).join('')}</div>
@@ -360,7 +399,7 @@ function render(){
       <div class="row"><span class="g"><b>Always on</b><small>All profiles</small></span><button class="sw${tg?' on':''}" data-tg="1" aria-label="High touch sampling in all profiles"></button></div></section>
 `;
   const schedHtml = () => `
-    ${section('sched','Scheduler',(S['hw.sched']==='0' ? '<div class="warn">/proc/sys/walt not found on this kernel.</div>' : '')+`${(()=>{ const cu=(S['hw.upmig']||'').split(' '), cd=(S['hw.dnmig']||'').split(' '); const row=(t,k,cur,lo,hi)=>{ const it=[['',`Auto · ${cur||'?'}`]]; for(let v=lo;v<=hi;v+=5) it.push([v,v]); return `<div class="sub">${t}</div>${chips(it,S[k]||'',v=>`data-k="${k}" data-v="${v}"`)}`; }; return `<div class="sub" style="margin-top:0">Task migration · Auto keeps the ROM value</div><div class="sub" style="margin-top:0;color:var(--m)">Now: up ${S['hw.upmig']||'?'} · down ${S['hw.dnmig']||'?'}</div>`+row('Up migrate · to Big','sched.up1',cu[0],50,90)+row('Up migrate · to Prime','sched.up2',cu[1],70,100)+row('Down migrate · from Big','sched.dn1',cd[0],40,80)+row('Down migrate · from Prime','sched.dn2',cd[1],60,95); })()}<div class="warn" style="color:var(--m)">Applies to all profiles. Migrate values are the WALT sched_upmigrate / sched_downmigrate percentages. Nothing is written until you pick a value.</div>`)}
+    ${section('sched','Scheduler',(S['hw.sched']==='0' ? '<div class="warn">/proc/sys/walt not found on this kernel.</div>' : '')+`${(()=>{ const cu=(S['hw.upmig']||'').split(' '), cd=(S['hw.dnmig']||'').split(' '); const row=(t,k,cur,lo,hi)=>{ const it=[['',`Auto · ${cur||'?'}`]]; for(let v=lo;v<=hi;v+=5) it.push([v,v]); return `<div class="sub">${t}</div><div class="sched-values">${it.map(([v,l])=>`<button class="sched-value${String(v)===String(S[k]||'')?' on':''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }; return `<div class="sub" style="margin-top:0">Task migration · Auto keeps the ROM value</div><div class="sub" style="margin-top:0;color:var(--m)">Now: up ${S['hw.upmig']||'?'} · down ${S['hw.dnmig']||'?'}</div>`+row('Up migrate · to Big','sched.up1',cu[0],50,90)+row('Up migrate · to Prime','sched.up2',cu[1],70,100)+row('Down migrate · from Big','sched.dn1',cd[0],40,80)+row('Down migrate · from Prime','sched.dn2',cd[1],60,95); })()}<div class="warn" style="color:var(--m)">Applies to all profiles. Migrate values are the WALT sched_upmigrate / sched_downmigrate percentages. Nothing is written until you pick a value.</div>`)}
     ${section('cpuset','Cpuset',S['hw.cs']==='0' ? '<div class="warn">cpuset not found on this ROM.</div>' : '<button class="lnk" id="csReset">Reset</button>'+csGroups().map(g => { const sel = csSel(g); return `<div class="sub">${g[0].toUpperCase()+g.slice(1)}</div><div class="cpus">${Array.from({length:ncpu()},(_,i)=>`<button class="cpu${sel.includes(i)?' on':''}" data-cs="${g}" data-cpu="${i}">${i}</button>`).join('')}</div>`; }).join(''))}
 `;
   const more = `
