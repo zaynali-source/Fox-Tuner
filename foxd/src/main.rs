@@ -56,6 +56,20 @@ fn drift(c: &Cfg) -> Option<String> {
     None
 }
 
+/// Cheap /proc scan: true if a process called ulquiorrad is running (no fork).
+fn ulq_running() -> bool {
+    let rd = match fs::read_dir("/proc") { Ok(r) => r, Err(_) => return true };
+    for e in rd.flatten() {
+        let name = e.file_name();
+        let n = name.to_string_lossy();
+        if !n.bytes().all(|b| b.is_ascii_digit()) { continue; }
+        if let Ok(comm) = fs::read_to_string(format!("/proc/{}/comm", n)) {
+            if comm.contains("ulquiorrad") { return true; }
+        }
+    }
+    false
+}
+
 fn sh(c: &Cfg, body: &str) {
     let script = format!(". '{}/ptlib.sh'; {}", c.dir, body);
     let _ = Command::new("sh").arg("-c").arg(script)
@@ -72,7 +86,7 @@ fn main() {
         sleep(TICK);
         if Path::new(&format!("{}/disabled", c.data)).exists() { continue; }
         n = n.wrapping_add(1);
-        if n % 6 == 0 { sh(&c, "takeover"); }
+        if n % 12 == 0 && ulq_running() { sh(&c, "takeover"); }
         if let Some(why) = drift(&c) {
             nd += 1;
             log(&c, &format!("drift detected ({}), re-applying", why));
