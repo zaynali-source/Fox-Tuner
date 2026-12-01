@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'ui/ios-style-rehaul']
     tags: ['v*']
   workflow_dispatch:
 
@@ -46,6 +46,7 @@ jobs:
 
       # Direct, un-zipped downloads (APK + module zip) on the Releases page
       - name: Release
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
