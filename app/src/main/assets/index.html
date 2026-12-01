@@ -238,6 +238,50 @@ body{max-width:620px;padding-left:16px;padding-right:16px;padding-bottom:calc(11
 .migration-foot{border-top:1px solid rgba(255,255,255,.075);padding-top:12px;color:#888a90;font-size:10px;line-height:1.55}
 @media(prefers-reduced-motion:reduce){.migration-slider,.migration-slider::-webkit-slider-thumb,.sched-auto{transition:none!important}}
 
+
+/* ---------- Fox Tuner refinement: monochrome liquid glass ---------- */
+:root{--glass-ease:cubic-bezier(.22,1,.36,1);--glass-spring:cubic-bezier(.2,1.25,.35,1)}
+.dashboard,.sec,#nav,.tabs,.sheet{backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%)}
+.dashboard{padding:19px 18px 15px;margin:3px 0 19px;border:1px solid rgba(255,255,255,.15);background:linear-gradient(145deg,rgba(42,43,47,.78),rgba(16,17,19,.91) 68%,rgba(26,27,30,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px rgba(255,255,255,.035),0 16px 38px rgba(0,0,0,.28);isolation:isolate;transition:transform .38s var(--glass-ease),border-color .3s,box-shadow .38s var(--glass-ease)}
+.dashboard:before{content:"";position:absolute;inset:0 0 auto;height:44%;border-radius:inherit;background:linear-gradient(155deg,rgba(255,255,255,.075),transparent 58%);pointer-events:none;z-index:-1}
+.dashboard:after{width:210px;height:210px;right:-105px;top:-120px;border-color:rgba(255,255,255,.095);box-shadow:0 0 0 1px rgba(255,255,255,.018),0 0 0 20px rgba(255,255,255,.018),0 0 0 42px rgba(255,255,255,.012)}
+.dash-title{font-size:23px;line-height:1.08;margin:16px 0 15px;letter-spacing:-.06em}.dash-title strong{letter-spacing:-.055em}
+.live-pill{background:rgba(255,255,255,.035);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dash-main{grid-template-columns:1.08fr .92fr;gap:9px}
+.dash-metric,.dash-frequency{min-height:92px;padding:12px 13px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px rgba(255,255,255,.055);transition:transform .35s var(--glass-ease),background .25s,border-color .25s}
+.dash-metric b{font-size:21px}.dash-frequency b{font:650 27px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:-.06em}
+.dash-frequency>small{font-size:9px}
+.dash-foot{margin-top:12px;font-size:10px}
+.section-kicker{margin:0 4px 8px}
+#app>.seg{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px rgba(255,255,255,.055);border-radius:19px}
+#app>.seg button{height:43px;border-radius:14px;transition:transform .34s var(--glass-spring),background .28s var(--glass-ease),color .2s,box-shadow .28s}
+#app>.seg button.on{background:linear-gradient(145deg,#fff,#dedee1);color:#09090a;box-shadow:0 4px 14px rgba(255,255,255,.12),inset 0 1px rgba(255,255,255,.9)}
+.sec{background:linear-gradient(145deg,rgba(31,32,36,.9),rgba(16,17,19,.94));border:1px solid rgba(255,255,255,.095);box-shadow:inset 0 1px rgba(255,255,255,.055),0 10px 26px rgba(0,0,0,.19);transition:transform .32s var(--glass-ease),border-color .25s,box-shadow .32s}
+.sec.open{border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.23)}
+.sec .body{transform-origin:top;animation:glass-reveal .28s var(--glass-ease)}
+@keyframes glass-reveal{from{opacity:.65;transform:translateY(-4px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+.chip,.cpu,.tabs button,#nav button,.btn,.sched-auto{transition:transform .32s var(--glass-spring),background .24s var(--glass-ease),color .2s,border-color .2s,box-shadow .24s}
+.chip.on,.cpu.on{background:linear-gradient(145deg,#fff,#dedee1);color:#09090a;box-shadow:0 4px 13px rgba(255,255,255,.1),inset 0 1px rgba(255,255,255,.85)}
+.tabs button.on{background:rgba(255,255,255,.15);color:#fff;box-shadow:inset 0 1px rgba(255,255,255,.1)}
+#nav{background:rgba(29,30,34,.76);border:1px solid rgba(255,255,255,.15);box-shadow:0 14px 36px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%)}
+#nav button.on{background:linear-gradient(145deg,#fff,#e2e2e4);color:#09090a;box-shadow:0 3px 12px rgba(255,255,255,.12),inset 0 1px rgba(255,255,255,.9)}
+#app.f{animation:home-enter .34s var(--glass-ease)}
+@keyframes home-enter{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.chip:active,.seg button:active,.cpu:active,.btn:active,.tabs button:active,#nav button:active,.sched-auto:active{transform:scale(.965)}
+.sw{transition:background .26s var(--glass-ease),box-shadow .26s,transform .3s var(--glass-spring)}.sw:active{transform:scale(.94)}
+.migration-row{padding:12px 11px 11px;margin:0 0 10px;border:1px solid rgba(255,255,255,.075);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018));box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.migration-head{margin-bottom:10px}.migration-label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.migration-label>span{font-size:11px;font-weight:650;color:#ededee}.migration-label>small{font-size:9px;color:#898b92;letter-spacing:.025em}.migration-label>small b{color:#d7d8dc;font-weight:650}
+.migration-head output{font-size:12px;letter-spacing:.02em}.migration-control{gap:10px}
+.migration-slider{height:4px;background:linear-gradient(90deg,#f5f5f5 0 var(--fill),rgba(255,255,255,.17) var(--fill) 100%);box-shadow:inset 0 1px rgba(0,0,0,.18)}
+.migration-slider::-webkit-slider-thumb{width:18px;height:18px;box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 4px rgba(255,255,255,.075)}
+.sched-auto{height:30px;min-width:50px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);color:#bfc0c4;font-size:10px}
+.sched-auto.on{background:linear-gradient(145deg,#fff,#e1e1e3);color:#080809;border-color:rgba(255,255,255,.8);box-shadow:0 3px 10px rgba(255,255,255,.1),inset 0 1px rgba(255,255,255,.85)}
+.migration-scale{margin:7px 61px 0 1px;font-size:8px}
+.migration-current{display:flex;justify-content:space-between;gap:8px;align-items:center}.migration-current>span{font-size:8px;color:#85878d;letter-spacing:.12em}.migration-current b{float:none;text-align:right;font-size:9px;line-height:1.4}
+@media(max-width:380px){.dashboard{padding:17px 14px 13px}.dash-title{font-size:21px}.dash-metric,.dash-frequency{min-height:85px;padding:10px}.dash-metric b{font-size:19px}.dash-frequency b{font-size:23px}.migration-row{padding:11px 9px}.migration-control{gap:8px}}
+@media(prefers-reduced-motion:reduce){.dashboard,.sec,.dash-metric,.dash-frequency,.chip,.cpu,.tabs button,#nav button,.btn,.sched-auto,.sw{transition:none!important}.sec .body,#app.f{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -395,7 +439,7 @@ function render(){
   const tag = (ok,t) => `<span class="tag ${ok?'ok':'bad'}">${ok?'✓':'✕'} ${t}</span>`;
 
   const activeLabel = MODES.find(x=>x[0]===m)[1];
-  const dashFreq = ghz(S[`${m}.${cluster}.max`] || winCpu(cluster,m)[0]);
+  const dashFreq = ((Number(S[`${m}.${cluster}.max`] || winCpu(cluster,m)[0]))/1e6).toFixed(2);
   const dashThreshold = S[`${m}.threshold`] ?? '—';
   const body = `
     <section class="dashboard">
@@ -422,7 +466,7 @@ function render(){
       <div class="row"><span class="g"><b>Always on</b><small>All profiles</small></span><button class="sw${tg?' on':''}" data-tg="1" aria-label="High touch sampling in all profiles"></button></div></section>
 `;
   const schedHtml = () => `
-    ${section('sched','Scheduler',(S['hw.sched']==='0' ? '<div class="warn">/proc/sys/walt not found on this kernel.</div>' : '')+`${(()=>{ const cu=(S['hw.upmig']||'').split(' '), cd=(S['hw.dnmig']||'').split(' '); const row=(t,k,cur,lo,hi)=>{ const chosen=S[k]!==undefined&&S[k]!==''?Number(S[k]):null; const rom=Number.parseInt(cur,10); const base=chosen===null?(Number.isFinite(rom)?rom:lo):chosen; const idx=Math.max(0,Math.min((hi-lo)/5,Math.round((base-lo)/5))); const pct=idx/((hi-lo)/5)*100; return `<div class="migration-row"><div class="migration-head"><span>${t}</span><output data-sched-output="${k}">${chosen===null?'AUTO':chosen+'%'}</output></div><div class="migration-control"><input class="migration-slider" type="range" min="0" max="${(hi-lo)/5}" step="1" value="${idx}" style="--fill:${pct}%" data-sched-key="${k}" data-lo="${lo}" data-hi="${hi}" aria-label="${t}"><button class="sched-auto${chosen===null?' on':''}" data-k="${k}" data-v="">Auto</button></div><div class="migration-scale"><span>${lo}%</span><span>${hi}%</span></div></div>`; }; return `<div class="migration-intro"><span class="migration-caption">TASK MIGRATION</span><span class="migration-note">Auto follows ROM defaults</span></div><div class="migration-current">LIVE VALUES <b>UP ${S['hw.upmig']||'?'} · DOWN ${S['hw.dnmig']||'?'}</b></div>`+row('Up migrate · to Big','sched.up1',cu[0],50,90)+row('Up migrate · to Prime','sched.up2',cu[1],70,100)+row('Down migrate · from Big','sched.dn1',cd[0],40,80)+row('Down migrate · from Prime','sched.dn2',cd[1],60,95); })()}<div class="migration-foot">Applies to all profiles · Changes are saved only when you adjust a slider or select Auto.</div>`)}
+    ${section('sched','Scheduler',(S['hw.sched']==='0' ? '<div class="warn">/proc/sys/walt not found on this kernel.</div>' : '')+`${(()=>{ const vals=s=>(s||'').trim().split(/\s+/).filter(Boolean); const cu=vals(S['hw.upmig']), cd=vals(S['hw.dnmig']); const row=(t,k,cur,lo,hi)=>{ const chosen=S[k]!==undefined&&S[k]!==''?Number(S[k]):null; const rom=Number.parseInt(cur,10); const base=chosen===null?(Number.isFinite(rom)?rom:lo):chosen; const idx=Math.max(0,Math.min((hi-lo)/5,Math.round((base-lo)/5))); const pct=idx/((hi-lo)/5)*100; return `<div class="migration-row"><div class="migration-head"><div class="migration-label"><span>${t}</span><small>ROM default · <b>${Number.isFinite(rom)?rom+'%':'Unavailable'}</b></small></div><output data-sched-output="${k}">${chosen===null?'AUTO':chosen+'%'}</output></div><div class="migration-control"><input class="migration-slider" type="range" min="0" max="${(hi-lo)/5}" step="1" value="${idx}" style="--fill:${pct}%" data-sched-key="${k}" data-lo="${lo}" data-hi="${hi}" aria-label="${t}"><button class="sched-auto${chosen===null?' on':''}" data-k="${k}" data-v="">Auto</button></div><div class="migration-scale"><span>${lo}%</span><span>${hi}%</span></div></div>`; }; return `<div class="migration-intro"><span class="migration-caption">TASK MIGRATION</span><span class="migration-note">Auto follows ROM defaults</span></div><div class="migration-current"><span>ROM VALUES</span><b>UP ${(S['hw.upmig']||'').trim().replace(/\s+/g,' / ')||'Unavailable'} · DOWN ${(S['hw.dnmig']||'').trim().replace(/\s+/g,' / ')||'Unavailable'}</b></div>`+row('Up migrate · to Big','sched.up1',cu[0],50,90)+row('Up migrate · to Prime','sched.up2',cu[1],70,100)+row('Down migrate · from Big','sched.dn1',cd[0],40,80)+row('Down migrate · from Prime','sched.dn2',cd[1],60,95); })()}<div class="migration-foot">Applies to all profiles · Changes are saved only when you adjust a slider or select Auto.</div>`)}
     ${section('cpuset','Cpuset',S['hw.cs']==='0' ? '<div class="warn">cpuset not found on this ROM.</div>' : '<button class="lnk" id="csReset">Reset</button>'+csGroups().map(g => { const sel = csSel(g); return `<div class="sub">${g[0].toUpperCase()+g.slice(1)}</div><div class="cpus">${Array.from({length:ncpu()},(_,i)=>`<button class="cpu${sel.includes(i)?' on':''}" data-cs="${g}" data-cpu="${i}">${i}</button>`).join('')}</div>`; }).join(''))}
 `;
   const more = `
