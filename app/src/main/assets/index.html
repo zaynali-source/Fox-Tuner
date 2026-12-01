@@ -215,6 +215,29 @@ body{max-width:620px;padding-left:16px;padding-right:16px;padding-bottom:calc(11
 @media(max-width:380px){.dashboard{padding:18px 15px 15px}.dash-title{font-size:22px}.dash-metric,.dash-frequency{padding:12px;min-height:96px}.dash-metric b{font-size:21px}.dash-frequency b{font-size:24px}.sched-values{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sched-value{height:40px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.dashboard *{animation:none!important;transition:none!important}}
 
+
+/* Minimal WALT migration sliders — scoped only to Scheduler */
+#app .sec:has(.migration-row){background:linear-gradient(145deg,rgba(35,36,39,.88),rgba(16,17,19,.96));border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px rgba(255,255,255,.075),0 14px 32px rgba(0,0,0,.24);backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%)}
+.migration-intro{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.migration-caption{font-size:9px;font-weight:750;letter-spacing:.14em;color:#f1f1f2}
+.migration-note{font-size:10px;color:#898b91}
+.migration-current{padding:9px 11px;margin:0 0 19px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.055);font-size:8px;letter-spacing:.13em;color:#888a90}
+.migration-current b{float:right;color:#d9dadd;font-size:9px;letter-spacing:.04em;font-weight:650}
+.migration-row{padding:0 1px;margin:0 0 22px}
+.migration-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.migration-head>span{font-size:11px;font-weight:650;color:#e3e3e5;letter-spacing:.015em}
+.migration-head output{font:650 13px/1 ui-monospace,SFMono-Regular,monospace;color:#fff;min-width:42px;text-align:right}
+.migration-control{display:flex;align-items:center;gap:13px}
+.migration-slider{--fill:0%;appearance:none;-webkit-appearance:none;display:block;flex:1;min-width:0;height:5px;border-radius:20px;outline:none;background:linear-gradient(90deg,#f2f2f2 0 var(--fill),rgba(255,255,255,.15) var(--fill) 100%);touch-action:pan-y}
+.migration-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.12);box-shadow:0 2px 9px rgba(0,0,0,.4),0 0 0 4px rgba(255,255,255,.09);transition:transform .16s ease,box-shadow .16s ease}
+.migration-slider:active::-webkit-slider-thumb{transform:scale(1.12);box-shadow:0 2px 12px rgba(0,0,0,.5),0 0 0 7px rgba(255,255,255,.12)}
+.migration-slider::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.12);box-shadow:0 2px 9px rgba(0,0,0,.4)}
+.sched-auto{height:31px;min-width:54px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.09);color:#b8b9be;font-size:10px;font-weight:650;transition:background .18s ease,color .18s ease,transform .18s ease}
+.sched-auto.on{background:#f2f2f2;color:#080808;border-color:#fff;box-shadow:0 2px 12px rgba(255,255,255,.12)}
+.migration-scale{display:flex;justify-content:space-between;margin:9px 68px 0 1px;color:#74767c;font:9px ui-monospace,SFMono-Regular,monospace}
+.migration-foot{border-top:1px solid rgba(255,255,255,.075);padding-top:12px;color:#888a90;font-size:10px;line-height:1.55}
+@media(prefers-reduced-motion:reduce){.migration-slider,.migration-slider::-webkit-slider-thumb,.sched-auto{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -399,7 +422,7 @@ function render(){
       <div class="row"><span class="g"><b>Always on</b><small>All profiles</small></span><button class="sw${tg?' on':''}" data-tg="1" aria-label="High touch sampling in all profiles"></button></div></section>
 `;
   const schedHtml = () => `
-    ${section('sched','Scheduler',(S['hw.sched']==='0' ? '<div class="warn">/proc/sys/walt not found on this kernel.</div>' : '')+`${(()=>{ const cu=(S['hw.upmig']||'').split(' '), cd=(S['hw.dnmig']||'').split(' '); const row=(t,k,cur,lo,hi)=>{ const it=[['',`Auto · ${cur||'?'}`]]; for(let v=lo;v<=hi;v+=5) it.push([v,v]); return `<div class="sub">${t}</div><div class="sched-values">${it.map(([v,l])=>`<button class="sched-value${String(v)===String(S[k]||'')?' on':''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`; }; return `<div class="sub" style="margin-top:0">Task migration · Auto keeps the ROM value</div><div class="sub" style="margin-top:0;color:var(--m)">Now: up ${S['hw.upmig']||'?'} · down ${S['hw.dnmig']||'?'}</div>`+row('Up migrate · to Big','sched.up1',cu[0],50,90)+row('Up migrate · to Prime','sched.up2',cu[1],70,100)+row('Down migrate · from Big','sched.dn1',cd[0],40,80)+row('Down migrate · from Prime','sched.dn2',cd[1],60,95); })()}<div class="warn" style="color:var(--m)">Applies to all profiles. Migrate values are the WALT sched_upmigrate / sched_downmigrate percentages. Nothing is written until you pick a value.</div>`)}
+    ${section('sched','Scheduler',(S['hw.sched']==='0' ? '<div class="warn">/proc/sys/walt not found on this kernel.</div>' : '')+`${(()=>{ const cu=(S['hw.upmig']||'').split(' '), cd=(S['hw.dnmig']||'').split(' '); const row=(t,k,cur,lo,hi)=>{ const chosen=S[k]!==undefined&&S[k]!==''?Number(S[k]):null; const rom=Number.parseInt(cur,10); const base=chosen===null?(Number.isFinite(rom)?rom:lo):chosen; const idx=Math.max(0,Math.min((hi-lo)/5,Math.round((base-lo)/5))); const pct=idx/((hi-lo)/5)*100; return `<div class="migration-row"><div class="migration-head"><span>${t}</span><output data-sched-output="${k}">${chosen===null?'AUTO':chosen+'%'}</output></div><div class="migration-control"><input class="migration-slider" type="range" min="0" max="${(hi-lo)/5}" step="1" value="${idx}" style="--fill:${pct}%" data-sched-key="${k}" data-lo="${lo}" data-hi="${hi}" aria-label="${t}"><button class="sched-auto${chosen===null?' on':''}" data-k="${k}" data-v="">Auto</button></div><div class="migration-scale"><span>${lo}%</span><span>${hi}%</span></div></div>`; }; return `<div class="migration-intro"><span class="migration-caption">TASK MIGRATION</span><span class="migration-note">Auto follows ROM defaults</span></div><div class="migration-current">LIVE VALUES <b>UP ${S['hw.upmig']||'?'} · DOWN ${S['hw.dnmig']||'?'}</b></div>`+row('Up migrate · to Big','sched.up1',cu[0],50,90)+row('Up migrate · to Prime','sched.up2',cu[1],70,100)+row('Down migrate · from Big','sched.dn1',cd[0],40,80)+row('Down migrate · from Prime','sched.dn2',cd[1],60,95); })()}<div class="migration-foot">Applies to all profiles · Changes are saved only when you adjust a slider or select Auto.</div>`)}
     ${section('cpuset','Cpuset',S['hw.cs']==='0' ? '<div class="warn">cpuset not found on this ROM.</div>' : '<button class="lnk" id="csReset">Reset</button>'+csGroups().map(g => { const sel = csSel(g); return `<div class="sub">${g[0].toUpperCase()+g.slice(1)}</div><div class="cpus">${Array.from({length:ncpu()},(_,i)=>`<button class="cpu${sel.includes(i)?' on':''}" data-cs="${g}" data-cpu="${i}">${i}</button>`).join('')}</div>`; }).join(''))}
 `;
   const more = `
@@ -462,6 +485,22 @@ function setView(v){
 }
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if(b && b.dataset.view && b.dataset.view!==view){ haptic(); setView(b.dataset.view); } });
 $('master').addEventListener('click', () => { const nv = (S['opt.enabled']??'1')==='1' ? '0' : '1'; S['opt.enabled'] = nv; render(); run(()=>ctl('opt','enabled',nv)); toast(nv==='1'?'Profiles on':'Profiles paused'); });
+$('app').addEventListener('input', e => {
+  const s=e.target.closest('input[data-sched-key]'); if(!s) return;
+  const lo=Number(s.dataset.lo), hi=Number(s.dataset.hi), v=lo+Number(s.value)*5;
+  s.style.setProperty('--fill',(Number(s.value)/Number(s.max)*100)+'%');
+  const out=$('app').querySelector('[data-sched-output="'+s.dataset.schedKey+'"]');
+  if(out) out.textContent=v+'%';
+  const auto=$('app').querySelector('.sched-auto[data-k="'+s.dataset.schedKey+'"]');
+  if(auto) auto.classList.remove('on');
+});
+$('app').addEventListener('change', e => {
+  const s=e.target.closest('input[data-sched-key]'); if(!s) return;
+  const lo=Number(s.dataset.lo), v=lo+Number(s.value)*5, k=s.dataset.schedKey;
+  setKey(k,String(v)); patch(k);
+  const auto=$('app').querySelector('.sched-auto[data-k="'+k+'"]');
+  if(auto) auto.classList.remove('on');
+});
 $('app').addEventListener('click', e => {
   const t = e.target.closest('button'); if(!t) return;
   haptic();
