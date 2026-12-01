@@ -202,16 +202,31 @@ gpu_dev() {
   done
 }
 
-# ---- scheduler (global): WALT task migration + input boost ----------------
+# ---- scheduler (global): discover live WALT migration nodes ----------------
+sched_node() {
+  sn=$1
+  for p in "$SR/proc/sys/walt/$sn" "$SR/proc/sys/kernel/$sn" "$SR/sys/kernel/walt/$sn"; do
+    [ -r "$p" ] && { echo "$p"; return 0; }
+  done
+  return 1
+}
+sched_pair() {
+  sp=$(sched_node "$1") || return 1
+  sv=$(rd "$sp")
+  set -- $sv
+  [ "$#" -ge 2 ] || return 1
+  case "$1:$2" in *[!0-9:]*|:*) return 1 ;; esac
+  echo "$1 $2"
+}
 apply_sched() {
-  P=$SR/proc/sys/walt
-  # only the values you set are written; Auto keeps what the ROM has
+  # Auto leaves the ROM's current value untouched; only explicit overrides write.
+  up=$(sched_node sched_upmigrate); dn=$(sched_node sched_downmigrate)
   u1=$(cget sched.up1); u2=$(cget sched.up2); d1=$(cget sched.dn1); d2=$(cget sched.dn2)
-  if [ -n "$u1$u2" ] && [ -w "$P/sched_upmigrate" ]; then
-    set -- $(rd "$P/sched_upmigrate"); wr "$P/sched_upmigrate" "${u1:-$1} ${u2:-$2}"
+  if [ -n "$up" ] && [ -n "$u1$u2" ]; then
+    set -- $(rd "$up"); wr "$up" "${u1:-$1} ${u2:-$2}"
   fi
-  if [ -n "$d1$d2" ] && [ -w "$P/sched_downmigrate" ]; then
-    set -- $(rd "$P/sched_downmigrate"); wr "$P/sched_downmigrate" "${d1:-$1} ${d2:-$2}"
+  if [ -n "$dn" ] && [ -n "$d1$d2" ]; then
+    set -- $(rd "$dn"); wr "$dn" "${d1:-$1} ${d2:-$2}"
   fi
 }
 
