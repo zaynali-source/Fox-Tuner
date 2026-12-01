@@ -46,8 +46,14 @@ get)
   echo "hw.roles=$(echo "$CL" | cut -d' ' -f1 | tr '\n' ' ')"
   echo "hw.present=$(rd "$SR/sys/devices/system/cpu/present")"
   cr=$CSROOT
-  echo "hw.sched=$([ -e "$SR/proc/sys/walt/sched_upmigrate" ] && echo 1 || echo 0)"
-  echo "hw.upmig=$(rd "$SR/proc/sys/walt/sched_upmigrate" | tr -s " \t" "  ")"; echo "hw.dnmig=$(rd "$SR/proc/sys/walt/sched_downmigrate" | tr -s " \t" "  ")"
+  UP_NODE=$(sched_node sched_upmigrate); DN_NODE=$(sched_node sched_downmigrate)
+  UP_VAL=$(sched_pair sched_upmigrate); DN_VAL=$(sched_pair sched_downmigrate)
+  [ -n "$UP_VAL" ] && [ -n "$DN_VAL" ] && SCHED_OK=1 || SCHED_OK=0
+  echo "hw.sched=$SCHED_OK"
+  echo "hw.upmig=$UP_VAL"
+  echo "hw.dnmig=$DN_VAL"
+  echo "hw.upmig.path=$UP_NODE"
+  echo "hw.dnmig.path=$DN_NODE"
   echo "hw.cs=$([ -n "$cr" ] && echo 1 || echo 0)"
   if [ -n "$cr" ]; then
     gl=""
@@ -146,8 +152,17 @@ detect)
   echo started ;;
 detect-status)
   cat "$DATA/detect.out" 2>/dev/null ;;
+sched-detect)
+  # Read-only hardware discovery: mirrors CPU policy detection (probe, validate, report).
+  for n in sched_upmigrate sched_downmigrate; do
+    p=$(sched_node "$n")
+    v=$(sched_pair "$n")
+    echo "$n.path=${p:-unavailable}"
+    echo "$n.values=${v:-unavailable}"
+  done
+  ;;
 *)
-  echo "usage: ptctl.sh get|mode|apply|boot|set|opt|tmap|reset|resetall|backup|restore|detect"; exit 1 ;;
+  echo "usage: ptctl.sh get|mode|apply|boot|set|opt|tmap|reset|resetall|backup|restore|sched-detect|detect"; exit 1 ;;
 esac
 case "$cmd" in apply|mode|cycle|reset|resetall|resetcs|tmap|opt|set)
   [ "$(opt autobackup 1)" = 1 ] && do_backup >/dev/null 2>&1 ;;
