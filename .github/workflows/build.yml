@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, 'ui/ios-style-rehaul']
+    branches: [main, 'ui/ios-style-rehaul', 'feature/migration-page']
     tags: ['v*']
   workflow_dispatch:
 
