@@ -526,7 +526,7 @@ $('app').addEventListener('click', e => {
   if(t.dataset.mode){ flush(); S.active = t.dataset.mode; render(); run(()=>ctl('mode',t.dataset.mode)); return; }
   if(t.dataset.cluster){ cluster = t.dataset.cluster; render(); return; }
   if(t.dataset.all){ allSheet(t.dataset.all,t.dataset.kind); return; }
-  if(t.dataset.k){ setKey(t.dataset.k,t.dataset.v); patch(t.dataset.k); return; }
+  if(t.dataset.k){ const key=t.dataset.k; setKey(key,t.dataset.v); if(key.startsWith('sched.')) render(); else patch(key); return; }
   if(t.dataset.sec){ const k = t.dataset.sec, cur = k==='touch' ? S['sec.touch']==='1' : S[`sec.${k}`]!=='0'; setKey(`sec.${k}`, cur?'0':'1'); t.classList.toggle('on',!cur); const sc = t.closest('.sec'); if(sc) sc.classList.toggle('off',cur); return; }
   if(t.dataset.cs){
     const g = t.dataset.cs, i = +t.dataset.cpu; let sel = csSel(g);
