@@ -13,6 +13,11 @@ rm -f "$ORIG" "$DATA/disabled"
 takeover
 [ -f "$DATA/disabled" ] || apply_mode "$(active_mode)" >/dev/null
 
+if [ -x "$DIR/foxd" ]; then # native Rust watcher (same pid, no shell loop)
+  export DATA CPUFREQ GPUDEV CSROOT DIR
+  exec "$DIR/foxd"
+fi
+
 n=0; nd=0
 while :; do
   sleep 5

@@ -208,10 +208,10 @@ apply_sched() {
   # only the values you set are written; Auto keeps what the ROM has
   u1=$(cget sched.up1); u2=$(cget sched.up2); d1=$(cget sched.dn1); d2=$(cget sched.dn2)
   if [ -n "$u1$u2" ] && [ -w "$P/sched_upmigrate" ]; then
-    set -- $(rd "$P/sched_upmigrate"); wr "$P/sched_upmigrate" "${u1:-$1} ${u2:-$2}"
+    set -- $(rd "$P/sched_upmigrate"); wr "$P/sched_upmigrate" "${u1:-$1} ${u2:-$2} $3"
   fi
   if [ -n "$d1$d2" ] && [ -w "$P/sched_downmigrate" ]; then
-    set -- $(rd "$P/sched_downmigrate"); wr "$P/sched_downmigrate" "${d1:-$1} ${d2:-$2}"
+    set -- $(rd "$P/sched_downmigrate"); wr "$P/sched_downmigrate" "${d1:-$1} ${d2:-$2} $3"
   fi
 }
 
