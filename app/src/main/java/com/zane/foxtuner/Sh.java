@@ -11,19 +11,50 @@ final class Sh {
 
     static String q(String s) { return "'" + s.replace("'", "'\\''") + "'"; }
 
-    static String run(String cmd) {
-        try {
-            Process p = new ProcessBuilder("su", "-c", cmd).redirectErrorStream(false).start();
-            final InputStream es = p.getErrorStream();
-            Thread t = new Thread(() -> { try { drain(es); } catch (Exception ignored) { } });
-            t.start();
-            String out = read(p.getInputStream());
-            p.waitFor();
-            t.join(1000);
-            return out;
-        } catch (Exception e) {
-            return "";
+    private static Process proc;
+    private static java.io.BufferedReader rd;
+    private static java.io.OutputStream wr;
+    private static final String END = "@@FOX_END@@";
+
+    private static void open() throws Exception {
+        close();
+        proc = new ProcessBuilder("su").redirectErrorStream(false).start();
+        final InputStream es = proc.getErrorStream();
+        Thread t = new Thread(() -> { try { drain(es); } catch (Exception ignored) { } });
+        t.setDaemon(true);
+        t.start();
+        rd = new java.io.BufferedReader(new java.io.InputStreamReader(proc.getInputStream(), "UTF-8"));
+        wr = proc.getOutputStream();
+    }
+
+    private static void close() {
+        try { if (proc != null) proc.destroy(); } catch (Exception ignored) { }
+        proc = null; rd = null; wr = null;
+    }
+
+    /** One long-lived root shell: no su start-up cost per command. */
+    static synchronized String run(String cmd) {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                if (proc == null) open();
+                wr.write(("{ " + cmd + "\n} </dev/null 2>/dev/null; echo; echo " + END + "\n").getBytes("UTF-8"));
+                wr.flush();
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = rd.readLine()) != null) {
+                    if (line.equals(END)) {
+                        String o = sb.toString();
+                        if (o.endsWith("\n")) o = o.substring(0, o.length() - 1);
+                        return o;
+                    }
+                    sb.append(line).append('\n');
+                }
+                close();
+            } catch (Exception e) {
+                close();
+            }
         }
+        return "";
     }
 
     static String ctl(String... a) {

@@ -1,6 +1,6 @@
 id=profiles_tuner
 name=Fox Tuner Helper
-version=v4.10
-versionCode=43
+version=v4.11
+versionCode=44
 author=Zane
 description=Helper for the Fox Tuner app: applies the app's settings at boot. Also overlays the PowerHAL powerhint.json (POCO F6 peridot, libperfmgr). No UI here, open the Fox Tuner app.
