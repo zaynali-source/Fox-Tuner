@@ -70,6 +70,14 @@ fn ulq_running() -> bool {
     false
 }
 
+/// "Take over from ROM" switch (opt.takeover in profiles.conf, default on).
+fn takeover_on(c: &Cfg) -> bool {
+    match fs::read_to_string(format!("{}/profiles.conf", c.data)) {
+        Ok(t) => !t.lines().any(|l| l.trim() == "opt.takeover=0"),
+        Err(_) => true,
+    }
+}
+
 fn sh(c: &Cfg, body: &str) {
     let script = format!(". '{}/ptlib.sh'; {}", c.dir, body);
     let _ = Command::new("sh").arg("-c").arg(script)
@@ -86,7 +94,7 @@ fn main() {
         sleep(TICK);
         if Path::new(&format!("{}/disabled", c.data)).exists() { continue; }
         n = n.wrapping_add(1);
-        if n % 12 == 0 && ulq_running() { sh(&c, "takeover"); }
+        if n % 12 == 0 && takeover_on(&c) && ulq_running() { sh(&c, "takeover"); }
         if let Some(why) = drift(&c) {
             nd += 1;
             log(&c, &format!("drift detected ({}), re-applying", why));

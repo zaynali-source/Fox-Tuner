@@ -177,11 +177,9 @@ public class MainActivity extends Activity {
             String out = Sh.ctl("get");
             if (out.isEmpty()) return "";
             Map<String, String> m = parse(out);
-            if (m.get("hw.upmig") == null || m.get("hw.upmig").isEmpty()) {
-                String r = Sh.run("cd /proc/sys/walt 2>/dev/null && echo \"$(cat sched_upmigrate)|$(cat sched_downmigrate)\"").trim();
-                String[] p = r.split("\\|");
-                if (p.length == 2 && !p[0].isEmpty()) { out += "\nhw.upmig=" + p[0] + "\nhw.dnmig=" + p[1] + "\nhw.sched=1"; }
-            }
+            String r = Sh.run("cd /proc/sys/walt 2>/dev/null && echo \"$(cat sched_upmigrate)|$(cat sched_downmigrate)\"").trim();
+            String[] p = r.split("\\|");
+            if (p.length == 2 && !p[0].isEmpty()) { out += "\nhw.upmig=" + p[0].trim() + "\nhw.dnmig=" + p[1].trim() + "\nhw.sched=1"; }
             String bi = Sh.ctl("backup-info");
             return out + "\n#BK\n" + bi;
         }, res -> {
@@ -764,14 +762,14 @@ public class MainActivity extends Activity {
         LinearLayout c = card("Scheduler", "sched", false, null);
         if (g("hw.sched", "1").equals("0")) warn(c, "/proc/sys/walt not found on this kernel.");
         String[] cu = g("hw.upmig", "").trim().split("\\s+"), cd = g("hw.dnmig", "").trim().split("\\s+");
-        TextView cap = Ui.tv(this, "TASK MIGRATION · Auto keeps the ROM values", 11, Ui.MUT, true);
+        TextView cap = Ui.tv(this, "TASK MIGRATION · % load at which a task moves to a bigger (up) or smaller (down) cluster. Auto keeps the ROM values.", 11, Ui.MUT, true);
         cap.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
         c.addView(cap);
-        c.addView(Ui.tv(this, "ROM  UP " + g("hw.upmig", "—").trim().replaceAll("\\s+", " / ") + "  ·  DOWN " + g("hw.dnmig", "—").trim().replaceAll("\\s+", " / "), 13, Ui.TXT, true));
-        migRow(c, "Up migrate · step 1", "sched.up1", cu.length > 0 ? cu[0] : "", 40, 100);
-        migRow(c, "Up migrate · step 2", "sched.up2", cu.length > 1 ? cu[1] : "", 40, 100);
-        migRow(c, "Down migrate · step 1", "sched.dn1", cd.length > 0 ? cd[0] : "", 30, 100);
-        migRow(c, "Down migrate · step 2", "sched.dn2", cd.length > 1 ? cd[1] : "", 30, 100);
+        c.addView(Ui.tv(this, "ROM nodes  UP " + g("hw.upmig", "—").trim().replaceAll("\\s+", " / ") + "  ·  DOWN " + g("hw.dnmig", "—").trim().replaceAll("\\s+", " / "), 13, Ui.TXT, true));
+        migRow(c, "Up · Little → Big", "sched.up1", cu.length > 0 ? cu[0] : "", 40, 100);
+        migRow(c, "Up · Big → Prime", "sched.up2", cu.length > 1 ? cu[1] : "", 40, 100);
+        migRow(c, "Down · Big → Little", "sched.dn1", cd.length > 0 ? cd[0] : "", 30, 100);
+        migRow(c, "Down · Prime → Big", "sched.dn2", cd.length > 1 ? cd[1] : "", 30, 100);
         TextView f = Ui.tv(this, "Applies to all profiles. Saved only when you move a slider; Auto writes nothing.", 11.5f, Ui.MUT, false);
         f.setPadding(0, Ui.dp(this, 10), 0, 0);
         c.addView(f);
