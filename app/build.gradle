@@ -10,8 +10,8 @@ android {
         applicationId 'com.zane.foxtuner'
         minSdk 26
         targetSdk 34
-        versionCode 44
-        versionName '4.11'
+        versionCode 45
+        versionName '4.12'
     }
 
     signingConfigs {

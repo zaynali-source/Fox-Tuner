@@ -182,10 +182,13 @@ public class MainActivity extends Activity {
             String[] p = r.split("\\|");
             if (p.length == 2 && !p[0].isEmpty()) { out += "\nhw.upmig=" + p[0].trim() + "\nhw.dnmig=" + p[1].trim() + "\nhw.sched=1"; }
             String bi = Sh.ctl("backup-info");
-            return out + "\n#BK\n" + bi;
+            String live = Sh.run("for z in /sys/class/thermal/thermal_zone*; do read -r t < $z/type; read -r v < $z/temp; echo \"tz $t $v\"; done 2>/dev/null; for p in /sys/devices/system/cpu/cpufreq/policy*; do read -r f < $p/scaling_cur_freq; echo \"fr ${p##*/} $f\"; done 2>/dev/null");
+            return out + "\n#BK\n" + bi + "\n#LIVE\n" + live;
         }, res -> {
             if (res.isEmpty()) { failed = !ready; render(); return; }
-            String[] parts = res.split("\n#BK\n", 2);
+            String[] lv = res.split("\n#LIVE\n", 2);
+            if (lv.length > 1) parseLive(lv[1]);
+            String[] parts = lv[0].split("\n#BK\n", 2);
             Map<String, String> m = parse(parts[0]);
             if (parts[0].contains("hw.upmig=")) {
                 // extra lines appended after the first get; parse() keeps the last occurrence
@@ -197,6 +200,30 @@ public class MainActivity extends Activity {
             failed = false;
             render();
         });
+    }
+
+    private double tCpu = -1, tGpu = -1;
+    private String freqLine = "";
+
+    private void parseLive(String t) {
+        double c = -1, gp = -1;
+        List<String> fr = new ArrayList<>();
+        for (String l : t.split("\n")) {
+            String[] p = l.trim().split("\\s+");
+            try {
+                if (p.length == 3 && p[0].equals("tz")) {
+                    double v = Double.parseDouble(p[2]);
+                    if (v > 1000) v /= 1000.0;
+                    if (v < 1 || v > 150) continue;
+                    if (p[1].startsWith("cpu")) c = Math.max(c, v);
+                    else if (p[1].startsWith("gpu")) gp = Math.max(gp, v);
+                } else if (p.length == 3 && p[0].equals("fr")) {
+                    fr.add(String.format(java.util.Locale.US, "%.1f", Long.parseLong(p[2]) / 1e6));
+                }
+            } catch (Exception ignored) { }
+        }
+        tCpu = c; tGpu = gp;
+        freqLine = fr.isEmpty() ? "" : String.join(" · ", fr) + " GHz";
     }
 
     private void setKey(String k, String v) {
@@ -444,6 +471,25 @@ public class MainActivity extends Activity {
         long mxv = mx.isEmpty() ? winCpu(cl, m).get(0) : Long.parseLong(mx);
         row.addView(metric(roleName(cl).toUpperCase() + " MAX", String.format(java.util.Locale.US, "%.2f", mxv / 1e6), "GHz"), Ui.weight(this, 4));
         dash.addView(row);
+        LinearLayout stats = Ui.box(this, false);
+        stats.setPadding(0, Ui.dp(this, 8), 0, 0);
+        android.content.Intent bi = registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+        String batt = "—", bt = "—";
+        if (bi != null) {
+            int lvl = bi.getIntExtra("level", -1), sc = bi.getIntExtra("scale", 100), tp = bi.getIntExtra("temperature", -1);
+            if (lvl >= 0) batt = (lvl * 100 / Math.max(1, sc)) + "%" + (bi.getIntExtra("plugged", 0) != 0 ? " ⚡" : "");
+            if (tp > 0) bt = String.format(java.util.Locale.US, "%.1f°", tp / 10.0);
+        }
+        stats.addView(statTile("BATTERY", batt + "  " + bt), Ui.weight(this, 4));
+        stats.addView(statTile("CPU TEMP", tCpu > 0 ? String.format(java.util.Locale.US, "%.0f°C", tCpu) : "—"), Ui.weight(this, 4));
+        stats.addView(statTile("GPU TEMP", tGpu > 0 ? String.format(java.util.Locale.US, "%.0f°C", tGpu) : "—"), Ui.weight(this, 4));
+        dash.addView(stats);
+        if (!freqLine.isEmpty()) {
+            TextView fl = Ui.tv(this, "NOW  " + freqLine + "  ·  tap card to refresh", 11, Ui.MUT, false);
+            fl.setPadding(Ui.dp(this, 4), Ui.dp(this, 10), 0, 0);
+            dash.addView(fl);
+        }
+        Ui.tap(dash, () -> { reload(false); toast("Refreshed"); });
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         dp.bottomMargin = Ui.dp(this, 16);
         content.addView(dash, dp);
@@ -550,6 +596,19 @@ public class MainActivity extends Activity {
         }));
         c.addView(rowSwitch("Always on", "All profiles", tg, v -> { setKey("sec.touch", v ? "1" : "0"); render(); }));
         if (g("hw.touch", "1").equals("0")) warn(c, "bump_sample_rate node not found.");
+    }
+
+    private View statTile(String label, String val) {
+        LinearLayout b = Ui.box(this, true);
+        b.setBackground(Ui.rr(this, 0x10FFFFFF, 14, 0x14FFFFFF));
+        b.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
+        TextView l = Ui.tv(this, label, 9, Ui.MUT, true);
+        l.setLetterSpacing(0.08f);
+        b.addView(l);
+        TextView v = Ui.tv(this, val, 13.5f, Ui.TXT, true);
+        v.setSingleLine(true);
+        b.addView(v);
+        return b;
     }
 
     private View metric(String label, String big, String small) {
