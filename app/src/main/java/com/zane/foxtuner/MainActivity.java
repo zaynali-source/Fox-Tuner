@@ -821,11 +821,12 @@ public class MainActivity extends Activity {
     private void buildSched() {
         LinearLayout c = card("Scheduler", "sched", false, null);
         if (g("hw.sched", "1").equals("0")) warn(c, "/proc/sys/walt not found on this kernel.");
-        String[] cu = g("hw.upmig", "").trim().split("\\s+"), cd = g("hw.dnmig", "").trim().split("\\s+");
+        String ru = g("rom.upmig", g("hw.upmig", "")), rdn = g("rom.dnmig", g("hw.dnmig", ""));
+        String[] cu = ru.trim().split("\\s+"), cd = rdn.trim().split("\\s+");
         TextView cap = Ui.tv(this, "TASK MIGRATION · % load at which a task moves to a bigger (up) or smaller (down) cluster. Auto keeps the ROM values.", 11, Ui.MUT, true);
         cap.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
         c.addView(cap);
-        c.addView(Ui.tv(this, "ROM nodes  UP " + g("hw.upmig", "—").trim().replaceAll("\\s+", " / ") + "  ·  DOWN " + g("hw.dnmig", "—").trim().replaceAll("\\s+", " / "), 13, Ui.TXT, true));
+        c.addView(Ui.tv(this, "ROM default  UP " + ru.trim().replaceAll("\\s+", " / ") + "  ·  DOWN " + rdn.trim().replaceAll("\\s+", " / ") + (g("rom.upmig", "").isEmpty() ? "  (current; ROM snapshot is taken on next boot)" : ""), 13, Ui.TXT, true));
         migRow(c, "Up · Little → Big", "sched.up1", cu.length > 0 ? cu[0] : "", 40, 100);
         migRow(c, "Up · Big → Prime", "sched.up2", cu.length > 1 ? cu[1] : "", 40, 100);
         migRow(c, "Down · Big → Little", "sched.dn1", cd.length > 0 ? cd[0] : "", 30, 100);
@@ -839,13 +840,15 @@ public class MainActivity extends Activity {
         c = card("Cpuset", "cpuset", true, o);
         if (o[0]) {
             if (g("hw.cs", "1").equals("0")) { warn(c, "cpuset not found on this ROM."); return; }
+            if (g("rom.cs.top-app", "").isEmpty() && g("rom.cs." + csGroups().get(0), "").isEmpty()) warn(c, "ROM defaults are captured on the next reboot (before profiles apply).");
             TextView rs = Ui.tv(this, "Reset", 12.5f, Ui.ACC, true);
             rs.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
             Ui.tap(rs, () -> { bg(() -> { Sh.ctl("resetcs"); return ""; }, x -> reload(false)); toast("Cpuset reset"); });
             c.addView(rs);
             int n = ncpu();
             for (final String grp : csGroups()) {
-                sub(c, grp.substring(0, 1).toUpperCase() + grp.substring(1));
+                String rc = g("rom.cs." + grp, "");
+                sub(c, grp.substring(0, 1).toUpperCase() + grp.substring(1) + (rc.isEmpty() ? "" : "   ·   ROM default " + rc));
                 final List<Integer> sel = csSel(grp);
                 LinearLayout r = Ui.box(this, false);
                 for (int i = 0; i < n; i++) {
@@ -878,7 +881,7 @@ public class MainActivity extends Activity {
         head.setPadding(0, Ui.dp(this, 12), 0, 0);
         LinearLayout t = Ui.box(this, true);
         t.addView(Ui.tv(this, title, 14, Ui.TXT, true));
-        t.addView(Ui.tv(this, "ROM default · " + (romN >= 0 ? romN + "%" : "Unavailable"), 11.5f, Ui.MUT, false));
+        t.addView(Ui.tv(this, "ROM default · " + (romN >= 0 ? romN + "%" : "not captured yet"), 11.5f, Ui.MUT, false));
         head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final TextView out = Ui.tv(this, auto ? "AUTO" : cv + "%", 15, Ui.TXT, true);
         head.addView(out);

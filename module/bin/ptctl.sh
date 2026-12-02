@@ -57,6 +57,7 @@ get)
     done
     echo "hw.cs.groups=$gl"
   fi
+  [ -s "$DATA/romdef" ] && sed 's/^/rom./' "$DATA/romdef"
   echo "svc=$([ -f "$DATA/ptd.pid" ] && kill -0 "$(cat "$DATA/ptd.pid")" 2>/dev/null && echo 1 || echo 0)"
   cat "$CONF"
   ;;
@@ -66,6 +67,12 @@ bundle-verify)
   cat "$DATA/bundle.stat" 2>/dev/null ;;
 boot)
   # called by the helper at boot: apply once, start the watcher only if enabled
+  if [ ! -s "$DATA/romdef" ]; then # one-time snapshot of the ROM defaults, taken before we write anything
+    { cr=$CSROOT
+      if [ -n "$cr" ]; then for d in "$cr"/*/; do g=${d%/}; g=${g##*/}; f=$(cs_file "$cr" "$g"); [ -n "$f" ] && echo "cs.$g=$(rd "$f")"; done; fi
+      echo "upmig=$(rd "$SR/proc/sys/walt/sched_upmigrate")"; echo "dnmig=$(rd "$SR/proc/sys/walt/sched_downmigrate")"
+    } > "$DATA/romdef.tmp" 2>/dev/null && mv -f "$DATA/romdef.tmp" "$DATA/romdef"
+  fi
   rm -f "$DATA/disabled"
   [ "$(opt enabled 1)" = 0 ] && { : > "$DATA/disabled"; exit 0; }
   takeover; apply_mode "$(active_mode)" >/dev/null
