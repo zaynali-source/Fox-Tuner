@@ -74,6 +74,7 @@ public class MainActivity extends Activity {
     private int dPw, dPh, dW, dH, dPd, dD;
     private String dOw = "", dOd = "";
     private Dialog countdown;
+    private TextView cdMsg;
 
     private LinearLayout content, nav;
     private ScrollView scroll;
@@ -965,10 +966,11 @@ public class MainActivity extends Activity {
     private void dispChange(String cmd) {
         final String revert = (dOw.isEmpty() ? "wm size reset" : "wm size " + dOw) + "; " + (dOd.isEmpty() ? "wm density reset" : "wm density " + dOd);
         final String c = "D=" + DIRSH + "; mkdir -p \"$D\"; T=$(date +%s%N); rm -f \"$D/disp_keep\"; echo $T > \"$D/disp_tok\"; printf '%s\\n' '" + revert + "' > \"$D/disp_revert.sh\"; (sleep 20; [ \"$(cat \"$D/disp_tok\" 2>/dev/null)\" = \"$T\" ] && [ ! -f \"$D/disp_keep\" ] && sh \"$D/disp_revert.sh\") >/dev/null 2>&1 & " + cmd;
-        bg(() -> { Sh.run(c); try { Thread.sleep(600); } catch (Exception ignored) { } return Sh.run("wm size; wm density"); }, t -> {
+        showCountdown();
+        bg(() -> { Sh.run(c); try { Thread.sleep(300); } catch (Exception ignored) { } return Sh.run("wm size; wm density"); }, t -> {
             loadDispFrom(t);
             render();
-            showCountdown();
+            if (cdMsg != null) cdMsg.setText(dW + "×" + dH + " · " + dD + " dpi");
         });
     }
 
@@ -981,9 +983,10 @@ public class MainActivity extends Activity {
 
     private void showCountdown() {
         if (countdown != null) countdown.dismiss();
-        final Dialog d = sheetDialog("Keep these settings?", dW + "×" + dH + " · " + dD + " dpi");
+        final Dialog d = sheetDialog("Keep these settings?", "Applying…");
         d.setCancelable(false);
         countdown = d;
+        cdMsg = (TextView) sheetBody(d).getChildAt(1);
         final TextView left = Ui.tv(this, "Reverting in 20 s", 13, Ui.ACC, true);
         LinearLayout b = sheetBody(d);
         b.addView(left);
