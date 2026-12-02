@@ -964,7 +964,7 @@ public class MainActivity extends Activity {
 
     private void dispChange(String cmd) {
         final String revert = (dOw.isEmpty() ? "wm size reset" : "wm size " + dOw) + "; " + (dOd.isEmpty() ? "wm density reset" : "wm density " + dOd);
-        final String c = "D=" + DIRSH + "; mkdir -p \"$D\"; rm -f \"$D/disp_keep\"; printf '%s\\n' '" + revert + "' > \"$D/disp_revert.sh\"; (sleep 20; [ -f \"$D/disp_keep\" ] || sh \"$D/disp_revert.sh\") >/dev/null 2>&1 & " + cmd;
+        final String c = "D=" + DIRSH + "; mkdir -p \"$D\"; T=$(date +%s%N); rm -f \"$D/disp_keep\"; echo $T > \"$D/disp_tok\"; printf '%s\\n' '" + revert + "' > \"$D/disp_revert.sh\"; (sleep 20; [ \"$(cat \"$D/disp_tok\" 2>/dev/null)\" = \"$T\" ] && [ ! -f \"$D/disp_keep\" ] && sh \"$D/disp_revert.sh\") >/dev/null 2>&1 & " + cmd;
         bg(() -> { Sh.run(c); try { Thread.sleep(600); } catch (Exception ignored) { } return Sh.run("wm size; wm density"); }, t -> {
             loadDispFrom(t);
             render();
@@ -984,12 +984,12 @@ public class MainActivity extends Activity {
         final Dialog d = sheetDialog("Keep these settings?", dW + "×" + dH + " · " + dD + " dpi");
         d.setCancelable(false);
         countdown = d;
-        final TextView left = Ui.tv(this, "Reverting in 15 s", 13, Ui.ACC, true);
+        final TextView left = Ui.tv(this, "Reverting in 20 s", 13, Ui.ACC, true);
         LinearLayout b = sheetBody(d);
         b.addView(left);
         LinearLayout a = Ui.box(this, false);
         a.setPadding(0, Ui.dp(this, 10), 0, 0);
-        final int[] n = {15};
+        final int[] n = {20};
         final Runnable[] tick = new Runnable[1];
         tick[0] = () -> {
             if (!d.isShowing()) return;
